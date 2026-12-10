@@ -1,0 +1,176 @@
+import React, { useCallback } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useFocusEffect } from '@react-navigation/native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Controller, useForm } from 'react-hook-form';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { useAppDispatch, useAppSelector } from '../../../app/hooks';
+import {
+  AppButton,
+  AppTextInput,
+  BrandHeader,
+  FeedbackBanner,
+  ScreenContainer,
+} from '../../../components';
+import { AuthStackParamList } from '../../../navigation/types';
+import { colors, spacing, typography } from '../../../theme';
+import { clearAuthError, loginUser } from '../authSlice';
+import { AuthHeroCard } from '../components/AuthHeroCard';
+import { LoginFormValues, loginSchema } from '../schemas/authSchemas';
+
+type LoginScreenProps = NativeStackScreenProps<AuthStackParamList, 'Login'>;
+
+export function LoginScreen({ navigation }: LoginScreenProps) {
+  const dispatch = useAppDispatch();
+  const { isLoading, error } = useAppSelector((state) => state.auth);
+
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      username: '',
+      password: '',
+    },
+  });
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAuthError());
+      };
+    }, [dispatch])
+  );
+
+  const onSubmit = (values: LoginFormValues) => {
+    void dispatch(loginUser(values));
+  };
+
+  return (
+    <ScreenContainer contentContainerStyle={styles.container}>
+      <BrandHeader />
+
+      <AuthHeroCard />
+
+      <View style={styles.headerText}>
+        <Text style={styles.title}>Welcome back</Text>
+        <Text style={styles.subtitle}>
+          Sign in to continue exploring the world.
+        </Text>
+      </View>
+
+      {error ? (
+        <FeedbackBanner
+          message={error}
+          title="Couldn't sign in"
+          variant="error"
+        />
+      ) : null}
+
+      <View style={styles.form}>
+        <Controller
+          control={control}
+          name="username"
+          render={({ field: { onChange, onBlur, value } }) => (
+            <AppTextInput
+              autoCapitalize="none"
+              autoComplete="username"
+              autoCorrect={false}
+              errorMessage={errors.username?.message}
+              label="Username"
+              placeholder="Enter your username"
+              returnKeyType="next"
+              value={value}
+              onBlur={onBlur}
+              onChangeText={(text) => {
+                if (error) {
+                  dispatch(clearAuthError());
+                }
+                onChange(text);
+              }}
+            />
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="password"
+          render={({ field: { onChange, onBlur, value } }) => (
+            <AppTextInput
+              isPassword
+              autoCapitalize="none"
+              autoComplete="password"
+              autoCorrect={false}
+              errorMessage={errors.password?.message}
+              label="Password"
+              placeholder="Enter your password"
+              returnKeyType="done"
+              value={value}
+              onBlur={onBlur}
+              onChangeText={(text) => {
+                if (error) {
+                  dispatch(clearAuthError());
+                }
+                onChange(text);
+              }}
+              onSubmitEditing={() => {
+                void handleSubmit(onSubmit)();
+              }}
+            />
+          )}
+        />
+
+        <AppButton
+          loading={isLoading}
+          style={styles.submitButton}
+          title="Sign in"
+          onPress={handleSubmit(onSubmit)}
+        />
+      </View>
+
+      <Pressable
+        accessibilityRole="link"
+        hitSlop={8}
+        style={styles.footerLinkWrapper}
+        onPress={() => navigation.navigate('Register')}
+      >
+        <Text style={styles.footerLink}>New here? Create an account</Text>
+      </Pressable>
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    gap: spacing.lg,
+  },
+  headerText: {
+    gap: 4,
+    marginTop: spacing.xs,
+  },
+  title: {
+    ...typography.heading,
+    color: colors.ink,
+  },
+  subtitle: {
+    ...typography.subtitle,
+    color: colors.muted,
+  },
+  form: {
+    gap: spacing.base,
+  },
+  submitButton: {
+    marginTop: spacing.xs,
+  },
+  footerLinkWrapper: {
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+  },
+  footerLink: {
+    ...typography.link,
+    color: colors.primary,
+  },
+});
