@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 
-import { colors, radii, spacing, typography } from '../theme';
+import { radii, spacing, typography, useAppTheme } from '../theme';
 
 interface AppTextInputProps extends Omit<TextInputProps, 'secureTextEntry'> {
   label: string;
@@ -28,6 +28,7 @@ export function AppTextInput({
   onBlur,
   ...rest
 }: AppTextInputProps) {
+  const { colors } = useAppTheme();
   const [isFocused, setIsFocused] = useState(false);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
@@ -35,19 +36,23 @@ export function AppTextInput({
 
   return (
     <View style={styles.wrapper}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, { color: colors.ink }]}>{label}</Text>
 
       <View
         style={[
           styles.inputContainer,
-          isFocused && styles.inputFocused,
-          hasError && styles.inputError,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+          },
+          isFocused && { borderColor: colors.borderFocused, borderWidth: 1.5 },
+          hasError && { borderColor: colors.borderError, borderWidth: 1.5 },
         ]}
       >
         <TextInput
           placeholderTextColor={colors.placeholder}
           secureTextEntry={isPassword && !isPasswordVisible}
-          style={[styles.input, style]}
+          style={[styles.input, { color: colors.ink }, style]}
           onFocus={(event) => {
             setIsFocused(true);
             onFocus?.(event);
@@ -79,9 +84,13 @@ export function AppTextInput({
       </View>
 
       {hasError ? (
-        <Text style={styles.errorText}>{errorMessage}</Text>
+        <Text style={[styles.helperText, { color: colors.error }]}>
+          {errorMessage}
+        </Text>
       ) : helperText ? (
-        <Text style={styles.helperText}>{helperText}</Text>
+        <Text style={[styles.helperText, { color: colors.muted }]}>
+          {helperText}
+        </Text>
       ) : null}
     </View>
   );
@@ -93,42 +102,25 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.label,
-    color: colors.ink,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 50,
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: radii.md,
     paddingHorizontal: spacing.base,
-  },
-  inputFocused: {
-    borderColor: colors.borderFocused,
-    borderWidth: 1.5,
-  },
-  inputError: {
-    borderColor: colors.borderError,
-    borderWidth: 1.5,
   },
   input: {
     flex: 1,
     ...typography.body,
-    color: colors.ink,
     paddingVertical: spacing.md,
   },
   toggleButton: {
     marginLeft: spacing.sm,
     padding: spacing.xs,
   },
-  errorText: {
-    ...typography.helper,
-    color: colors.error,
-  },
   helperText: {
     ...typography.helper,
-    color: colors.muted,
   },
 });

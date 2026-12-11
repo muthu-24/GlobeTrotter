@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton, BrandHeader } from '../../../components';
 import { RootStackParamList } from '../../../navigation/types';
-import { colors, radii, spacing, typography } from '../../../theme';
+import { radii, spacing, typography, useAppTheme } from '../../../theme';
 import { CountryDetails } from '../../../types/country';
 import { fetchCountryByCode } from '../services/countriesService';
 
@@ -40,6 +40,7 @@ export function CountryDetailsScreen({
   navigation,
   route,
 }: CountryDetailsScreenProps) {
+  const { colors } = useAppTheme();
   const { countryCode } = route.params;
   const [country, setCountry] = useState<CountryDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -83,7 +84,10 @@ export function CountryDetailsScreen({
   }, [countryCode, loadDetails]);
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={styles.safeArea}>
+    <SafeAreaView
+      edges={['top', 'bottom']}
+      style={[styles.safeArea, { backgroundColor: colors.background }]}
+    >
       <View style={styles.headerBar}>
         <BrandHeader onBackPress={() => navigation.goBack()} />
       </View>
@@ -91,19 +95,30 @@ export function CountryDetailsScreen({
       {isLoading ? (
         <View style={styles.centeredState}>
           <ActivityIndicator color={colors.primary} size="large" />
-          <Text style={styles.stateTitle}>Loading country details...</Text>
-          <Text style={styles.stateSubtitle}>
+          <Text style={[styles.stateTitle, { color: colors.ink }]}>
+            Loading country details...
+          </Text>
+          <Text style={[styles.stateSubtitle, { color: colors.muted }]}>
             Fetching information for {countryCode.toUpperCase()}.
           </Text>
         </View>
       ) : error || !country ? (
         <View style={styles.centeredState}>
-          <View style={styles.stateCard}>
-            <View style={[styles.stateIconBadge, styles.errorBadge]}>
+          <View
+            style={[
+              styles.stateCard,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            <View
+              style={[styles.stateIconBadge, { backgroundColor: colors.rose }]}
+            >
               <Feather color={colors.error} name="alert-circle" size={24} />
             </View>
-            <Text style={styles.stateTitle}>Couldn&apos;t load details</Text>
-            <Text style={styles.stateSubtitle}>
+            <Text style={[styles.stateTitle, { color: colors.ink }]}>
+              Couldn&apos;t load details
+            </Text>
+            <Text style={[styles.stateSubtitle, { color: colors.muted }]}>
               {error ?? 'Country details are unavailable right now.'}
             </Text>
             <AppButton
@@ -120,8 +135,21 @@ export function CountryDetailsScreen({
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.heroCard}>
-            <View style={styles.flagFrame}>
+          <View
+            style={[
+              styles.heroCard,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            <View
+              style={[
+                styles.flagFrame,
+                {
+                  backgroundColor: colors.mist,
+                  borderBottomColor: colors.border,
+                },
+              ]}
+            >
               {country.flagUrl && !flagLoadFailed ? (
                 <Image
                   accessibilityLabel={
@@ -143,28 +171,54 @@ export function CountryDetailsScreen({
 
             <View style={styles.heroTextBlock}>
               <View style={styles.badgeRow}>
-                <View style={styles.primaryBadge}>
-                  <Text style={styles.primaryBadgeText}>{country.region}</Text>
+                <View
+                  style={[styles.primaryBadge, { backgroundColor: colors.mist }]}
+                >
+                  <Text
+                    style={[styles.primaryBadgeText, { color: colors.primary }]}
+                  >
+                    {country.region}
+                  </Text>
                 </View>
                 {country.subregion ? (
-                  <View style={styles.secondaryBadge}>
-                    <Text style={styles.secondaryBadgeText}>
+                  <View
+                    style={[
+                      styles.secondaryBadge,
+                      { backgroundColor: colors.mint },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.secondaryBadgeText,
+                        { color: colors.secondary },
+                      ]}
+                    >
                       {country.subregion}
                     </Text>
                   </View>
                 ) : null}
-                <View style={styles.codeBadge}>
-                  <Text style={styles.codeBadgeText}>
+                <View
+                  style={[
+                    styles.codeBadge,
+                    {
+                      backgroundColor: colors.background,
+                      borderColor: colors.border,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.codeBadgeText, { color: colors.muted }]}>
                     {country.cca2}
                     {country.cca3 ? ` · ${country.cca3}` : ''}
                   </Text>
                 </View>
               </View>
 
-              <Text style={styles.countryName}>{country.name}</Text>
+              <Text style={[styles.countryName, { color: colors.ink }]}>
+                {country.name}
+              </Text>
               {country.officialName &&
               country.officialName !== country.name ? (
-                <Text style={styles.officialName}>
+                <Text style={[styles.officialName, { color: colors.muted }]}>
                   {country.officialName}
                 </Text>
               ) : null}
@@ -172,33 +226,67 @@ export function CountryDetailsScreen({
           </View>
 
           <View style={styles.statsGrid}>
-            <View style={styles.statCard}>
+            <View
+              style={[
+                styles.statCard,
+                { backgroundColor: colors.surface, borderColor: colors.border },
+              ]}
+            >
               <Feather color={colors.primary} name="map-pin" size={18} />
-              <Text style={styles.statLabel}>Capital</Text>
-              <Text style={styles.statValue}>{country.capital}</Text>
+              <Text style={[styles.statLabel, { color: colors.muted }]}>
+                Capital
+              </Text>
+              <Text style={[styles.statValue, { color: colors.ink }]}>
+                {country.capital}
+              </Text>
             </View>
 
-            <View style={styles.statCard}>
+            <View
+              style={[
+                styles.statCard,
+                { backgroundColor: colors.surface, borderColor: colors.border },
+              ]}
+            >
               <Feather color={colors.secondary} name="users" size={18} />
-              <Text style={styles.statLabel}>Population</Text>
-              <Text style={styles.statValue}>
+              <Text style={[styles.statLabel, { color: colors.muted }]}>
+                Population
+              </Text>
+              <Text style={[styles.statValue, { color: colors.ink }]}>
                 {formatNumber(country.population)}
               </Text>
             </View>
 
-            <View style={styles.statCard}>
+            <View
+              style={[
+                styles.statCard,
+                { backgroundColor: colors.surface, borderColor: colors.border },
+              ]}
+            >
               <Feather color={colors.primary} name="maximize-2" size={18} />
-              <Text style={styles.statLabel}>Area</Text>
-              <Text style={styles.statValue}>{formatArea(country.area)}</Text>
+              <Text style={[styles.statLabel, { color: colors.muted }]}>
+                Area
+              </Text>
+              <Text style={[styles.statValue, { color: colors.ink }]}>
+                {formatArea(country.area)}
+              </Text>
             </View>
           </View>
 
-          <View style={styles.infoCard}>
-            <Text style={styles.sectionTitle}>Key Facts</Text>
+          <View
+            style={[
+              styles.infoCard,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            <Text style={[styles.sectionTitle, { color: colors.ink }]}>
+              Key Facts
+            </Text>
 
             <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Currencies</Text>
-              <Text style={styles.detailValue}>
+              <Text style={[styles.detailLabel, { color: colors.muted }]}>
+                Currencies
+              </Text>
+              <Text style={[styles.detailValue, { color: colors.ink }]}>
                 {country.currencies.length > 0
                   ? country.currencies
                       .map((c) => {
@@ -214,33 +302,45 @@ export function CountryDetailsScreen({
               </Text>
             </View>
 
-            <View style={styles.divider} />
+            <View
+              style={[styles.divider, { backgroundColor: colors.border }]}
+            />
 
             <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Languages</Text>
-              <Text style={styles.detailValue}>
+              <Text style={[styles.detailLabel, { color: colors.muted }]}>
+                Languages
+              </Text>
+              <Text style={[styles.detailValue, { color: colors.ink }]}>
                 {country.languages.length > 0
                   ? country.languages.join(', ')
                   : 'N/A'}
               </Text>
             </View>
 
-            <View style={styles.divider} />
+            <View
+              style={[styles.divider, { backgroundColor: colors.border }]}
+            />
 
             <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Timezones</Text>
-              <Text style={styles.detailValue}>
+              <Text style={[styles.detailLabel, { color: colors.muted }]}>
+                Timezones
+              </Text>
+              <Text style={[styles.detailValue, { color: colors.ink }]}>
                 {country.timezones.length > 0
                   ? country.timezones.join(', ')
                   : 'N/A'}
               </Text>
             </View>
 
-            <View style={styles.divider} />
+            <View
+              style={[styles.divider, { backgroundColor: colors.border }]}
+            />
 
             <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Calling codes</Text>
-              <Text style={styles.detailValue}>
+              <Text style={[styles.detailLabel, { color: colors.muted }]}>
+                Calling codes
+              </Text>
+              <Text style={[styles.detailValue, { color: colors.ink }]}>
                 {country.callingCodes.length > 0
                   ? country.callingCodes
                       .map((code) => (code.startsWith('+') ? code : `+${code}`))
@@ -250,18 +350,35 @@ export function CountryDetailsScreen({
             </View>
           </View>
 
-          <View style={styles.infoCard}>
-            <Text style={styles.sectionTitle}>Bordering Countries</Text>
+          <View
+            style={[
+              styles.infoCard,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            <Text style={[styles.sectionTitle, { color: colors.ink }]}>
+              Bordering Countries
+            </Text>
             {country.borders.length > 0 ? (
               <View style={styles.chipsWrap}>
                 {country.borders.map((borderCode) => (
-                  <View key={borderCode} style={styles.borderChip}>
-                    <Text style={styles.borderChipText}>{borderCode}</Text>
+                  <View
+                    key={borderCode}
+                    style={[
+                      styles.borderChip,
+                      { backgroundColor: colors.mist },
+                    ]}
+                  >
+                    <Text
+                      style={[styles.borderChipText, { color: colors.primary }]}
+                    >
+                      {borderCode}
+                    </Text>
                   </View>
                 ))}
               </View>
             ) : (
-              <Text style={styles.emptyNote}>
+              <Text style={[styles.emptyNote, { color: colors.muted }]}>
                 No land borders (island or territory).
               </Text>
             )}
@@ -275,7 +392,6 @@ export function CountryDetailsScreen({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   headerBar: {
     paddingHorizontal: spacing.lg,
@@ -291,10 +407,8 @@ const styles = StyleSheet.create({
   },
   stateCard: {
     width: '100%',
-    backgroundColor: colors.surface,
     borderRadius: radii.xl,
     borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.xl,
     alignItems: 'center',
     gap: spacing.sm,
@@ -303,24 +417,18 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: radii.full,
-    backgroundColor: colors.mist,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.xs,
   },
-  errorBadge: {
-    backgroundColor: colors.rose,
-  },
   stateTitle: {
     ...typography.heroHeadline,
     fontSize: 19,
-    color: colors.ink,
     textAlign: 'center',
   },
   stateSubtitle: {
     ...typography.subtitle,
     fontSize: 14,
-    color: colors.muted,
     textAlign: 'center',
   },
   retryButton: {
@@ -333,18 +441,14 @@ const styles = StyleSheet.create({
     gap: spacing.base,
   },
   heroCard: {
-    backgroundColor: colors.surface,
     borderRadius: radii.xl,
     borderWidth: 1,
-    borderColor: colors.border,
     overflow: 'hidden',
   },
   flagFrame: {
     width: '100%',
     height: 190,
-    backgroundColor: colors.mist,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
   },
   flagImage: {
     width: '100%',
@@ -368,7 +472,6 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   primaryBadge: {
-    backgroundColor: colors.mist,
     paddingHorizontal: spacing.sm,
     paddingVertical: 4,
     borderRadius: radii.full,
@@ -376,10 +479,8 @@ const styles = StyleSheet.create({
   primaryBadgeText: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.primary,
   },
   secondaryBadge: {
-    backgroundColor: colors.mint,
     paddingHorizontal: spacing.sm,
     paddingVertical: 4,
     borderRadius: radii.full,
@@ -387,12 +488,9 @@ const styles = StyleSheet.create({
   secondaryBadgeText: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.secondary,
   },
   codeBadge: {
-    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: colors.border,
     paddingHorizontal: spacing.sm,
     paddingVertical: 4,
     borderRadius: radii.full,
@@ -400,15 +498,12 @@ const styles = StyleSheet.create({
   codeBadgeText: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.muted,
   },
   countryName: {
     ...typography.heading,
-    color: colors.ink,
   },
   officialName: {
     ...typography.subtitle,
-    color: colors.muted,
   },
   statsGrid: {
     flexDirection: 'row',
@@ -419,34 +514,27 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexBasis: '30%',
     minWidth: 100,
-    backgroundColor: colors.surface,
     borderRadius: radii.lg,
     borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.md,
     gap: 4,
   },
   statLabel: {
     ...typography.helper,
-    color: colors.muted,
     marginTop: 2,
   },
   statValue: {
     ...typography.label,
-    color: colors.ink,
   },
   infoCard: {
-    backgroundColor: colors.surface,
     borderRadius: radii.xl,
     borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.lg,
     gap: spacing.md,
   },
   sectionTitle: {
     ...typography.heroHeadline,
     fontSize: 18,
-    color: colors.ink,
   },
   detailRow: {
     gap: 4,
@@ -454,15 +542,12 @@ const styles = StyleSheet.create({
   detailLabel: {
     ...typography.label,
     fontSize: 13,
-    color: colors.muted,
   },
   detailValue: {
     ...typography.body,
-    color: colors.ink,
   },
   divider: {
     height: 1,
-    backgroundColor: colors.border,
   },
   chipsWrap: {
     flexDirection: 'row',
@@ -470,7 +555,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   borderChip: {
-    backgroundColor: colors.mist,
     borderRadius: radii.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
@@ -478,10 +562,8 @@ const styles = StyleSheet.create({
   borderChipText: {
     ...typography.label,
     fontSize: 13,
-    color: colors.primary,
   },
   emptyNote: {
     ...typography.body,
-    color: colors.muted,
   },
 });

@@ -23,7 +23,7 @@ import {
   MainTabParamList,
   RootStackParamList,
 } from '../../../navigation/types';
-import { colors, radii, spacing, typography } from '../../../theme';
+import { radii, spacing, typography, useAppTheme } from '../../../theme';
 import { Country, RegionFilter } from '../../../types/country';
 import {
   clearFilters,
@@ -50,6 +50,7 @@ type HomeScreenProps = CompositeScreenProps<
 
 export function HomeScreen({ navigation }: HomeScreenProps) {
   const dispatch = useAppDispatch();
+  const { colors } = useAppTheme();
   const user = useAppSelector((state) => state.auth.user);
   const favouriteIds = useAppSelector((state) => state.favourites.ids);
   const favouriteIdSet = useMemo(() => new Set(favouriteIds), [favouriteIds]);
@@ -153,7 +154,9 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
       return (
         <View style={styles.footerContainer}>
           <ActivityIndicator color={colors.primary} size="small" />
-          <Text style={styles.footerText}>Loading more countries...</Text>
+          <Text style={[styles.footerText, { color: colors.muted }]}>
+            Loading more countries...
+          </Text>
         </View>
       );
     }
@@ -161,7 +164,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     if (!hasMore) {
       return (
         <View style={styles.footerContainer}>
-          <Text style={styles.footerText}>
+          <Text style={[styles.footerText, { color: colors.muted }]}>
             Showing all {totalFilteredCount}{' '}
             {totalFilteredCount === 1 ? 'country' : 'countries'}
           </Text>
@@ -171,6 +174,8 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
 
     return null;
   }, [
+    colors.muted,
+    colors.primary,
     displayedCountries.length,
     hasMore,
     isLoadingMore,
@@ -182,8 +187,10 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
       return (
         <View style={styles.stateContainer}>
           <ActivityIndicator color={colors.primary} size="large" />
-          <Text style={styles.stateTitle}>Loading countries...</Text>
-          <Text style={styles.stateSubtitle}>
+          <Text style={[styles.stateTitle, { color: colors.ink }]}>
+            Loading countries...
+          </Text>
+          <Text style={[styles.stateSubtitle, { color: colors.muted }]}>
             Fetching destinations around the world.
           </Text>
         </View>
@@ -192,12 +199,23 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
 
     if (error && allCountries.length === 0) {
       return (
-        <View style={styles.stateCard}>
-          <View style={[styles.stateIconBadge, styles.errorBadge]}>
+        <View
+          style={[
+            styles.stateCard,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}
+        >
+          <View
+            style={[styles.stateIconBadge, { backgroundColor: colors.rose }]}
+          >
             <Feather color={colors.error} name="wifi-off" size={24} />
           </View>
-          <Text style={styles.stateTitle}>Couldn&apos;t load countries</Text>
-          <Text style={styles.stateSubtitle}>{error}</Text>
+          <Text style={[styles.stateTitle, { color: colors.ink }]}>
+            Couldn&apos;t load countries
+          </Text>
+          <Text style={[styles.stateSubtitle, { color: colors.muted }]}>
+            {error}
+          </Text>
           <AppButton
             style={styles.stateButton}
             title="Try again"
@@ -213,12 +231,21 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
       searchQuery.trim().length > 0 || selectedRegion !== 'All';
 
     return (
-      <View style={styles.stateCard}>
-        <View style={styles.stateIconBadge}>
+      <View
+        style={[
+          styles.stateCard,
+          { backgroundColor: colors.surface, borderColor: colors.border },
+        ]}
+      >
+        <View
+          style={[styles.stateIconBadge, { backgroundColor: colors.mist }]}
+        >
           <Feather color={colors.primary} name="globe" size={24} />
         </View>
-        <Text style={styles.stateTitle}>No countries found</Text>
-        <Text style={styles.stateSubtitle}>
+        <Text style={[styles.stateTitle, { color: colors.ink }]}>
+          No countries found
+        </Text>
+        <Text style={[styles.stateSubtitle, { color: colors.muted }]}>
           {hasActiveFilters
             ? 'No destinations match your current search or region filter.'
             : 'Pull down to refresh and load countries.'}
@@ -235,6 +262,14 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     );
   }, [
     allCountries.length,
+    colors.border,
+    colors.error,
+    colors.ink,
+    colors.mist,
+    colors.muted,
+    colors.primary,
+    colors.rose,
+    colors.surface,
     dispatch,
     error,
     isLoading,
@@ -245,7 +280,10 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
   const greetingName = user?.firstName || user?.username || 'Traveler';
 
   return (
-    <SafeAreaView edges={['top']} style={styles.safeArea}>
+    <SafeAreaView
+      edges={['top']}
+      style={[styles.safeArea, { backgroundColor: colors.background }]}
+    >
       <View style={styles.headerSection}>
         <View style={styles.topRow}>
           <BrandHeader />
@@ -258,6 +296,10 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
             }}
             style={({ pressed }) => [
               styles.signOutButton,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+              },
               pressed && styles.pressed,
             ]}
           >
@@ -266,9 +308,13 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
         </View>
 
         <View style={styles.titleBlock}>
-          <Text style={styles.greeting}>Welcome back, {greetingName}</Text>
-          <Text style={styles.heading}>Discover Countries</Text>
-          <Text style={styles.subtitle}>
+          <Text style={[styles.greeting, { color: colors.secondary }]}>
+            Welcome back, {greetingName}
+          </Text>
+          <Text style={[styles.heading, { color: colors.ink }]}>
+            Discover Countries
+          </Text>
+          <Text style={[styles.subtitle, { color: colors.muted }]}>
             {allCountries.length > 0
               ? `Showing ${displayedCountries.length} of ${totalFilteredCount} countries`
               : 'Explore destinations around the world.'}
@@ -323,7 +369,6 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   headerSection: {
     paddingHorizontal: spacing.lg,
@@ -340,9 +385,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: radii.md,
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -355,15 +398,12 @@ const styles = StyleSheet.create({
   greeting: {
     ...typography.label,
     fontSize: 13,
-    color: colors.secondary,
   },
   heading: {
     ...typography.heading,
-    color: colors.ink,
   },
   subtitle: {
     ...typography.helper,
-    color: colors.muted,
   },
   listContent: {
     paddingHorizontal: spacing.lg,
@@ -386,7 +426,6 @@ const styles = StyleSheet.create({
   },
   footerText: {
     ...typography.helper,
-    color: colors.muted,
   },
   stateContainer: {
     alignItems: 'center',
@@ -395,10 +434,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   stateCard: {
-    backgroundColor: colors.surface,
     borderRadius: radii.xl,
     borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.xl,
     alignItems: 'center',
     gap: spacing.sm,
@@ -407,24 +444,18 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: radii.full,
-    backgroundColor: colors.mist,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.xs,
   },
-  errorBadge: {
-    backgroundColor: colors.rose,
-  },
   stateTitle: {
     ...typography.heroHeadline,
     fontSize: 19,
-    color: colors.ink,
     textAlign: 'center',
   },
   stateSubtitle: {
     ...typography.subtitle,
     fontSize: 14,
-    color: colors.muted,
     textAlign: 'center',
   },
   stateButton: {

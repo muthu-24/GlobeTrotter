@@ -64,9 +64,20 @@ export const restoreSession = createAsyncThunk<
   }
 });
 
-export const logoutUser = createAsyncThunk('auth/logoutUser', async () => {
-  await clearAuthTokens();
-});
+export const logoutUser = createAsyncThunk<void, void, { rejectValue: string }>(
+  'auth/logoutUser',
+  async (_, { rejectWithValue }) => {
+    try {
+      await clearAuthTokens();
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Unable to sign out right now. Please try again.';
+      return rejectWithValue(message);
+    }
+  }
+);
 
 const authSlice = createSlice({
   name: 'auth',
@@ -142,11 +153,21 @@ const authSlice = createSlice({
           isRestoringSession: state.isRestoringSession,
         });
       })
+      .addCase(logoutUser.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
       .addCase(logoutUser.fulfilled, (state) => {
+        state.isLoading = false;
         state.user = null;
         state.accessToken = null;
         state.isAuthenticated = false;
         state.error = null;
+      })
+      .addCase(logoutUser.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error =
+          action.payload ?? 'Unable to sign out right now. Please try again.';
       });
   },
 });

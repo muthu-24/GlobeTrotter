@@ -1,22 +1,24 @@
 import React from 'react';
 import { ImageBackground, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radii, spacing, typography } from '../../../theme';
+import { radii, spacing, typography, useAppTheme } from '../../../theme';
 
 const HERO_IMAGE_URI =
   'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=80';
 
 export function AuthHeroCard() {
+  const { colors } = useAppTheme();
+
   return (
     <ImageBackground
       imageStyle={styles.image}
       resizeMode="cover"
       source={{ uri: HERO_IMAGE_URI }}
-      style={styles.card}
+      style={[styles.card, { backgroundColor: colors.primary }]}
     >
-      <View style={styles.overlay}>
+      <View style={[styles.overlay, { backgroundColor: colors.overlayDark }]}>
         <Text style={styles.eyebrow}>EXPLORE · DISCOVER · WANDER</Text>
-        <Text style={styles.headline}>
+        <Text style={[styles.headline, { color: colors.white }]}>
           {'Your next adventure\nstarts here.'}
         </Text>
       </View>
@@ -29,7 +31,6 @@ const styles = StyleSheet.create({
     height: 176,
     borderRadius: radii.xl,
     overflow: 'hidden',
-    backgroundColor: colors.primary,
   },
   image: {
     borderRadius: radii.xl,
@@ -38,7 +39,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
     padding: spacing.lg,
-    backgroundColor: colors.overlayDark,
     gap: 6,
   },
   eyebrow: {
@@ -47,6 +47,5 @@ const styles = StyleSheet.create({
   },
   headline: {
     ...typography.heroHeadline,
-    color: colors.white,
   },
 });

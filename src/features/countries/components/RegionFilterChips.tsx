@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
-import { colors, radii, spacing, typography } from '../../../theme';
+import { radii, spacing, typography, useAppTheme } from '../../../theme';
 import { REGION_FILTERS, RegionFilter } from '../../../types/country';
 
 interface RegionFilterChipsProps {
@@ -13,6 +13,8 @@ export function RegionFilterChips({
   selectedRegion,
   onSelectRegion,
 }: RegionFilterChipsProps) {
+  const { colors } = useAppTheme();
+
   return (
     <ScrollView
       contentContainerStyle={styles.content}
@@ -29,14 +31,22 @@ export function RegionFilterChips({
             onPress={() => onSelectRegion(region)}
             style={({ pressed }) => [
               styles.chip,
-              isSelected ? styles.chipActive : styles.chipInactive,
+              isSelected
+                ? {
+                    backgroundColor: colors.primary,
+                    borderColor: colors.primary,
+                  }
+                : {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                  },
               pressed && styles.pressed,
             ]}
           >
             <Text
               style={[
                 styles.chipText,
-                isSelected ? styles.chipTextActive : styles.chipTextInactive,
+                { color: isSelected ? colors.white : colors.ink },
               ]}
             >
               {region}
@@ -62,25 +72,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
   },
-  chipActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  chipInactive: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-  },
   pressed: {
     opacity: 0.85,
   },
   chipText: {
     ...typography.label,
     fontSize: 13,
-  },
-  chipTextActive: {
-    color: colors.white,
-  },
-  chipTextInactive: {
-    color: colors.ink,
   },
 });

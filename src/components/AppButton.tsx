@@ -8,7 +8,7 @@ import {
   ViewStyle,
 } from 'react-native';
 
-import { colors, radii, spacing, typography } from '../theme';
+import { radii, spacing, typography, useAppTheme } from '../theme';
 
 type ButtonVariant = 'primary' | 'secondary' | 'outline';
 
@@ -29,6 +29,7 @@ export function AppButton({
   disabled = false,
   style,
 }: AppButtonProps) {
+  const { colors } = useAppTheme();
   const isDisabled = disabled || loading;
 
   return (
@@ -39,9 +40,13 @@ export function AppButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        variant === 'primary' && styles.primary,
-        variant === 'secondary' && styles.secondary,
-        variant === 'outline' && styles.outline,
+        variant === 'primary' && { backgroundColor: colors.primary },
+        variant === 'secondary' && { backgroundColor: colors.secondary },
+        variant === 'outline' && {
+          backgroundColor: colors.surface,
+          borderWidth: 1,
+          borderColor: colors.border,
+        },
         pressed && !isDisabled && styles.pressed,
         isDisabled && styles.disabled,
         style,
@@ -56,7 +61,9 @@ export function AppButton({
         <Text
           style={[
             styles.label,
-            variant === 'outline' ? styles.outlineLabel : styles.solidLabel,
+            variant === 'outline'
+              ? { color: colors.primary }
+              : { color: colors.white },
           ]}
         >
           {title}
@@ -74,17 +81,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
   },
-  primary: {
-    backgroundColor: colors.primary,
-  },
-  secondary: {
-    backgroundColor: colors.secondary,
-  },
-  outline: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
   pressed: {
     opacity: 0.9,
   },
@@ -93,11 +89,5 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.button,
-  },
-  solidLabel: {
-    color: colors.white,
-  },
-  outlineLabel: {
-    color: colors.primary,
   },
 });

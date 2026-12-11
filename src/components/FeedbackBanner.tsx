@@ -2,7 +2,7 @@ import React from 'react';
 import { Feather } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, radii, spacing, typography } from '../theme';
+import { ColorPalette, radii, spacing, typography, useAppTheme } from '../theme';
 
 type BannerVariant = 'error' | 'success' | 'info';
 
@@ -12,41 +12,47 @@ interface FeedbackBannerProps {
   message?: string;
 }
 
-const VARIANT_CONFIG: Record<
-  BannerVariant,
-  {
-    backgroundColor: string;
-    borderColor: string;
-    accentColor: string;
-    icon: keyof typeof Feather.glyphMap;
+function getVariantConfig(
+  variant: BannerVariant,
+  colors: ColorPalette
+): {
+  backgroundColor: string;
+  borderColor: string;
+  accentColor: string;
+  icon: keyof typeof Feather.glyphMap;
+} {
+  switch (variant) {
+    case 'error':
+      return {
+        backgroundColor: colors.rose,
+        borderColor: colors.errorBorder,
+        accentColor: colors.error,
+        icon: 'alert-circle',
+      };
+    case 'success':
+      return {
+        backgroundColor: colors.mint,
+        borderColor: colors.successBorder,
+        accentColor: colors.success,
+        icon: 'check-circle',
+      };
+    case 'info':
+      return {
+        backgroundColor: colors.mist,
+        borderColor: colors.infoBorder,
+        accentColor: colors.primary,
+        icon: 'info',
+      };
   }
-> = {
-  error: {
-    backgroundColor: colors.rose,
-    borderColor: '#F5C2C7',
-    accentColor: colors.error,
-    icon: 'alert-circle',
-  },
-  success: {
-    backgroundColor: colors.mint,
-    borderColor: '#BCE7D4',
-    accentColor: colors.success,
-    icon: 'check-circle',
-  },
-  info: {
-    backgroundColor: colors.mist,
-    borderColor: '#CFE3EC',
-    accentColor: colors.primary,
-    icon: 'info',
-  },
-};
+}
 
 export function FeedbackBanner({
   variant,
   title,
   message,
 }: FeedbackBannerProps) {
-  const config = VARIANT_CONFIG[variant];
+  const { colors } = useAppTheme();
+  const config = getVariantConfig(variant, colors);
 
   return (
     <View
@@ -69,7 +75,9 @@ export function FeedbackBanner({
         <Text style={[styles.title, { color: config.accentColor }]}>
           {title}
         </Text>
-        {message ? <Text style={styles.message}>{message}</Text> : null}
+        {message ? (
+          <Text style={[styles.message, { color: colors.ink }]}>{message}</Text>
+        ) : null}
       </View>
     </View>
   );
@@ -96,6 +104,5 @@ const styles = StyleSheet.create({
   },
   message: {
     ...typography.helper,
-    color: colors.ink,
   },
 });

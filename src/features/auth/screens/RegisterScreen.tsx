@@ -12,7 +12,7 @@ import {
   ScreenContainer,
 } from '../../../components';
 import { AuthStackParamList } from '../../../navigation/types';
-import { colors, spacing, typography } from '../../../theme';
+import { spacing, typography, useAppTheme } from '../../../theme';
 import { RegisterFormValues, registerSchema } from '../schemas/authSchemas';
 import { registerSimulatedUser } from '../services/authService';
 
@@ -22,6 +22,7 @@ type RegisterScreenProps = NativeStackScreenProps<
 >;
 
 export function RegisterScreen({ navigation }: RegisterScreenProps) {
+  const { colors } = useAppTheme();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -75,8 +76,10 @@ export function RegisterScreen({ navigation }: RegisterScreenProps) {
       <BrandHeader onBackPress={() => navigation.goBack()} />
 
       <View style={styles.headerText}>
-        <Text style={styles.title}>Create your account</Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.title, { color: colors.ink }]}>
+          Create your account
+        </Text>
+        <Text style={[styles.subtitle, { color: colors.muted }]}>
           Join us and start discovering new places.
         </Text>
       </View>
@@ -213,7 +216,9 @@ export function RegisterScreen({ navigation }: RegisterScreenProps) {
         style={styles.footerLinkWrapper}
         onPress={() => navigation.navigate('Login')}
       >
-        <Text style={styles.footerLink}>Already have an account? Sign in</Text>
+        <Text style={[styles.footerLink, { color: colors.primary }]}>
+          Already have an account? Sign in
+        </Text>
       </Pressable>
     </ScreenContainer>
   );
@@ -228,11 +233,9 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.heading,
-    color: colors.ink,
   },
   subtitle: {
     ...typography.subtitle,
-    color: colors.muted,
   },
   form: {
     gap: spacing.base,
@@ -246,6 +249,5 @@ const styles = StyleSheet.create({
   },
   footerLink: {
     ...typography.link,
-    color: colors.primary,
   },
 });

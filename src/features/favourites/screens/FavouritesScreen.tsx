@@ -19,7 +19,7 @@ import {
   MainTabParamList,
   RootStackParamList,
 } from '../../../navigation/types';
-import { colors, radii, spacing, typography } from '../../../theme';
+import { radii, spacing, typography, useAppTheme } from '../../../theme';
 import { Country } from '../../../types/country';
 import { CountryCard } from '../../countries/components';
 import { removeFavourite } from '../favouritesSlice';
@@ -35,6 +35,7 @@ function FavouriteItemSeparator() {
 
 export function FavouritesScreen({ navigation }: FavouritesScreenProps) {
   const dispatch = useAppDispatch();
+  const { colors } = useAppTheme();
   const { items, isRestoring, hasRestored, error } = useAppSelector(
     (state) => state.favourites
   );
@@ -70,18 +71,27 @@ export function FavouritesScreen({ navigation }: FavouritesScreenProps) {
       return (
         <View style={styles.loadingState}>
           <ActivityIndicator color={colors.primary} size="large" />
-          <Text style={styles.stateTitle}>Loading saved countries...</Text>
+          <Text style={[styles.stateTitle, { color: colors.ink }]}>
+            Loading saved countries...
+          </Text>
         </View>
       );
     }
 
     return (
-      <View style={styles.emptyCard}>
-        <View style={styles.iconBadge}>
+      <View
+        style={[
+          styles.emptyCard,
+          { backgroundColor: colors.surface, borderColor: colors.border },
+        ]}
+      >
+        <View style={[styles.iconBadge, { backgroundColor: colors.mist }]}>
           <Feather color={colors.primary} name="heart" size={26} />
         </View>
-        <Text style={styles.cardTitle}>No saved countries yet</Text>
-        <Text style={styles.cardSubtitle}>
+        <Text style={[styles.cardTitle, { color: colors.ink }]}>
+          No saved countries yet
+        </Text>
+        <Text style={[styles.cardSubtitle, { color: colors.muted }]}>
           Tap the heart icon on any country to save it to your travel wishlist.
         </Text>
         <AppButton
@@ -92,16 +102,29 @@ export function FavouritesScreen({ navigation }: FavouritesScreenProps) {
         />
       </View>
     );
-  }, [hasRestored, isRestoring, navigation]);
+  }, [
+    colors.border,
+    colors.ink,
+    colors.mist,
+    colors.muted,
+    colors.primary,
+    colors.surface,
+    hasRestored,
+    isRestoring,
+    navigation,
+  ]);
 
   return (
-    <SafeAreaView edges={['top']} style={styles.safeArea}>
+    <SafeAreaView
+      edges={['top']}
+      style={[styles.safeArea, { backgroundColor: colors.background }]}
+    >
       <View style={styles.headerSection}>
         <BrandHeader />
 
         <View style={styles.headerBlock}>
-          <Text style={styles.heading}>Favourites</Text>
-          <Text style={styles.subtitle}>
+          <Text style={[styles.heading, { color: colors.ink }]}>Favourites</Text>
+          <Text style={[styles.subtitle, { color: colors.muted }]}>
             {items.length > 0
               ? `${items.length} saved ${items.length === 1 ? 'country' : 'countries'}`
               : 'Your saved countries and travel wishlist.'}
@@ -136,7 +159,6 @@ export function FavouritesScreen({ navigation }: FavouritesScreenProps) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   headerSection: {
     paddingHorizontal: spacing.lg,
@@ -149,11 +171,9 @@ const styles = StyleSheet.create({
   },
   heading: {
     ...typography.heading,
-    color: colors.ink,
   },
   subtitle: {
     ...typography.subtitle,
-    color: colors.muted,
   },
   listContent: {
     paddingHorizontal: spacing.lg,
@@ -176,14 +196,11 @@ const styles = StyleSheet.create({
   stateTitle: {
     ...typography.heroHeadline,
     fontSize: 18,
-    color: colors.ink,
     textAlign: 'center',
   },
   emptyCard: {
-    backgroundColor: colors.surface,
     borderRadius: radii.xl,
     borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.xl,
     alignItems: 'center',
     gap: spacing.md,
@@ -192,20 +209,17 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: radii.full,
-    backgroundColor: colors.mist,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cardTitle: {
     ...typography.heroHeadline,
     fontSize: 19,
-    color: colors.ink,
     textAlign: 'center',
   },
   cardSubtitle: {
     ...typography.body,
     fontSize: 14,
-    color: colors.muted,
     textAlign: 'center',
   },
   discoverButton: {

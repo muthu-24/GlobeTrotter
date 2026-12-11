@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 
-import { colors, radii, spacing, typography } from '../../../theme';
+import { radii, spacing, typography, useAppTheme } from '../../../theme';
 import { Country } from '../../../types/country';
 
 interface CountryCardProps {
@@ -25,6 +25,8 @@ function CountryCardComponent({
   isFavourite = false,
   onToggleFavourite,
 }: CountryCardProps) {
+  const { colors } = useAppTheme();
+
   const handleHeartPress = (event: GestureResponderEvent) => {
     event.stopPropagation();
     onToggleFavourite?.(country);
@@ -35,14 +37,25 @@ function CountryCardComponent({
       accessibilityLabel={`${country.name}, ${country.region}, capital ${country.capital}`}
       accessibilityRole="button"
       onPress={() => onPress?.(country)}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.card,
+        {
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          shadowColor: colors.ink,
+        },
+        pressed && { opacity: 0.9, backgroundColor: colors.mist },
+      ]}
     >
       {country.flagUrl ? (
         <Image
           accessibilityLabel={country.flagAlt || `Flag of ${country.name}`}
           resizeMode="cover"
           source={{ uri: country.flagUrl }}
-          style={styles.flag}
+          style={[
+            styles.flag,
+            { backgroundColor: colors.mist, borderColor: colors.border },
+          ]}
           onError={(event) => {
             console.log('[Countries] Flag image failed to load', {
               cca2: country.cca2,
@@ -52,22 +65,32 @@ function CountryCardComponent({
           }}
         />
       ) : (
-        <View style={styles.flag} />
+        <View
+          style={[
+            styles.flag,
+            { backgroundColor: colors.mist, borderColor: colors.border },
+          ]}
+        />
       )}
 
       <View style={styles.content}>
-        <Text numberOfLines={1} style={styles.name}>
+        <Text numberOfLines={1} style={[styles.name, { color: colors.ink }]}>
           {country.name}
         </Text>
 
         <View style={styles.metaRow}>
-          <View style={styles.regionBadge}>
-            <Text style={styles.regionText}>{country.region}</Text>
+          <View style={[styles.regionBadge, { backgroundColor: colors.mist }]}>
+            <Text style={[styles.regionText, { color: colors.primary }]}>
+              {country.region}
+            </Text>
           </View>
 
           <View style={styles.capitalRow}>
             <Feather color={colors.muted} name="map-pin" size={12} />
-            <Text numberOfLines={1} style={styles.capitalText}>
+            <Text
+              numberOfLines={1}
+              style={[styles.capitalText, { color: colors.muted }]}
+            >
               {country.capital}
             </Text>
           </View>
@@ -87,7 +110,14 @@ function CountryCardComponent({
           onPress={handleHeartPress}
           style={({ pressed }) => [
             styles.heartButton,
-            isFavourite && styles.heartButtonActive,
+            {
+              backgroundColor: colors.background,
+              borderColor: colors.border,
+            },
+            isFavourite && {
+              backgroundColor: colors.rose,
+              borderColor: colors.errorBorder,
+            },
             pressed && styles.heartPressed,
           ]}
         >
@@ -110,29 +140,20 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
     borderRadius: radii.lg,
     borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.md,
     gap: spacing.md,
-    shadowColor: colors.ink,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 6,
     elevation: 2,
   },
-  pressed: {
-    opacity: 0.9,
-    backgroundColor: colors.mist,
-  },
   flag: {
     width: 68,
     height: 46,
     borderRadius: radii.sm,
-    backgroundColor: colors.mist,
     borderWidth: 1,
-    borderColor: colors.border,
   },
   content: {
     flex: 1,
@@ -142,7 +163,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 22,
     fontWeight: '700',
-    color: colors.ink,
   },
   metaRow: {
     flexDirection: 'row',
@@ -150,7 +170,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   regionBadge: {
-    backgroundColor: colors.mist,
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
     borderRadius: radii.full,
@@ -159,7 +178,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 16,
     fontWeight: '600',
-    color: colors.primary,
   },
   capitalRow: {
     flex: 1,
@@ -169,7 +187,6 @@ const styles = StyleSheet.create({
   },
   capitalText: {
     ...typography.helper,
-    color: colors.muted,
     flexShrink: 1,
   },
   heartButton: {
@@ -178,13 +195,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: colors.border,
-  },
-  heartButtonActive: {
-    backgroundColor: colors.rose,
-    borderColor: '#F5C2C7',
   },
   heartPressed: {
     opacity: 0.75,

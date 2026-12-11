@@ -6,7 +6,7 @@ import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { restoreSession } from '../features/auth/authSlice';
 import { CountryDetailsScreen } from '../features/countries/screens/CountryDetailsScreen';
 import { restoreFavourites } from '../features/favourites/favouritesSlice';
-import { colors } from '../theme';
+import { useAppTheme } from '../theme';
 import { AuthNavigator } from './AuthNavigator';
 import { MainTabNavigator } from './MainTabNavigator';
 import { RootStackParamList } from './types';
@@ -14,8 +14,9 @@ import { RootStackParamList } from './types';
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
 function SessionRestoreScreen() {
+  const { colors } = useAppTheme();
   return (
-    <View style={styles.splash}>
+    <View style={[styles.splash, { backgroundColor: colors.background }]}>
       <ActivityIndicator color={colors.primary} size="large" />
     </View>
   );
@@ -78,7 +79,6 @@ export function RootNavigator() {
 const styles = StyleSheet.create({
   splash: {
     flex: 1,
-    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
   },

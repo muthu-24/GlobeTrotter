@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Feather } from '@expo/vector-icons';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { colors, radii, spacing, typography } from '../../../theme';
+import { radii, spacing, typography, useAppTheme } from '../../../theme';
 
 interface SearchBarProps {
   value: string;
@@ -15,10 +15,20 @@ export function SearchBar({
   onChangeText,
   placeholder = 'Search countries or capitals...',
 }: SearchBarProps) {
+  const { colors } = useAppTheme();
   const [isFocused, setIsFocused] = useState(false);
 
   return (
-    <View style={[styles.container, isFocused && styles.focused]}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+        },
+        isFocused && { borderColor: colors.borderFocused, borderWidth: 1.5 },
+      ]}
+    >
       <Feather
         color={isFocused ? colors.primary : colors.muted}
         name="search"
@@ -30,7 +40,7 @@ export function SearchBar({
         placeholder={placeholder}
         placeholderTextColor={colors.placeholder}
         returnKeyType="search"
-        style={styles.input}
+        style={[styles.input, { color: colors.ink }]}
         value={value}
         onBlur={() => setIsFocused(false)}
         onChangeText={onChangeText}
@@ -56,21 +66,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 48,
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: radii.md,
     paddingHorizontal: spacing.base,
     gap: spacing.sm,
   },
-  focused: {
-    borderColor: colors.borderFocused,
-    borderWidth: 1.5,
-  },
   input: {
     flex: 1,
     ...typography.body,
-    color: colors.ink,
     paddingVertical: spacing.sm,
   },
   clearButton: {

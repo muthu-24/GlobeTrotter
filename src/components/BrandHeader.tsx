@@ -2,13 +2,15 @@ import React from 'react';
 import { Feather } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radii, spacing, typography } from '../theme';
+import { radii, spacing, typography, useAppTheme } from '../theme';
 
 interface BrandHeaderProps {
   onBackPress?: () => void;
 }
 
 export function BrandHeader({ onBackPress }: BrandHeaderProps) {
+  const { colors } = useAppTheme();
+
   return (
     <View style={styles.container}>
       {onBackPress ? (
@@ -19,6 +21,10 @@ export function BrandHeader({ onBackPress }: BrandHeaderProps) {
           onPress={onBackPress}
           style={({ pressed }) => [
             styles.backButton,
+            {
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            },
             pressed && styles.pressed,
           ]}
         >
@@ -27,10 +33,12 @@ export function BrandHeader({ onBackPress }: BrandHeaderProps) {
       ) : null}
 
       <View style={styles.brandGroup}>
-        <View style={styles.logoTile}>
+        <View style={[styles.logoTile, { backgroundColor: colors.primary }]}>
           <Feather color={colors.white} name="compass" size={20} />
         </View>
-        <Text style={styles.brandText}>GlobeTrotter</Text>
+        <Text style={[styles.brandText, { color: colors.ink }]}>
+          GlobeTrotter
+        </Text>
       </View>
     </View>
   );
@@ -46,9 +54,7 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: radii.md,
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -64,12 +70,10 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: radii.md,
-    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   brandText: {
     ...typography.brandTitle,
-    color: colors.ink,
   },
 });

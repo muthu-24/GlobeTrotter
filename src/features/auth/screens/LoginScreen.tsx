@@ -14,7 +14,7 @@ import {
   ScreenContainer,
 } from '../../../components';
 import { AuthStackParamList } from '../../../navigation/types';
-import { colors, spacing, typography } from '../../../theme';
+import { spacing, typography, useAppTheme } from '../../../theme';
 import { clearAuthError, loginUser } from '../authSlice';
 import { AuthHeroCard } from '../components/AuthHeroCard';
 import { LoginFormValues, loginSchema } from '../schemas/authSchemas';
@@ -23,6 +23,7 @@ type LoginScreenProps = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
 export function LoginScreen({ navigation }: LoginScreenProps) {
   const dispatch = useAppDispatch();
+  const { colors } = useAppTheme();
   const { isLoading, error } = useAppSelector((state) => state.auth);
 
   const {
@@ -68,8 +69,8 @@ export function LoginScreen({ navigation }: LoginScreenProps) {
       <AuthHeroCard />
 
       <View style={styles.headerText}>
-        <Text style={styles.title}>Welcome back</Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.title, { color: colors.ink }]}>Welcome back</Text>
+        <Text style={[styles.subtitle, { color: colors.muted }]}>
           Sign in to continue exploring the world.
         </Text>
       </View>
@@ -147,7 +148,9 @@ export function LoginScreen({ navigation }: LoginScreenProps) {
         style={styles.footerLinkWrapper}
         onPress={() => navigation.navigate('Register')}
       >
-        <Text style={styles.footerLink}>New here? Create an account</Text>
+        <Text style={[styles.footerLink, { color: colors.primary }]}>
+          New here? Create an account
+        </Text>
       </Pressable>
     </ScreenContainer>
   );
@@ -163,11 +166,9 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.heading,
-    color: colors.ink,
   },
   subtitle: {
     ...typography.subtitle,
-    color: colors.muted,
   },
   form: {
     gap: spacing.base,
@@ -181,6 +182,5 @@ const styles = StyleSheet.create({
   },
   footerLink: {
     ...typography.link,
-    color: colors.primary,
   },
 });
