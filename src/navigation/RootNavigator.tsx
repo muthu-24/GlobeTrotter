@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { restoreSession } from '../features/auth/authSlice';
+import { CountryDetailsScreen } from '../features/countries/screens/CountryDetailsScreen';
 import { colors } from '../theme';
 import { AuthNavigator } from './AuthNavigator';
 import { MainTabNavigator } from './MainTabNavigator';
@@ -55,7 +56,16 @@ export function RootNavigator() {
           name="SessionRestore"
         />
       ) : isAuthenticated ? (
-        <RootStack.Screen component={MainTabNavigator} name="MainTabs" />
+        <>
+          <RootStack.Screen component={MainTabNavigator} name="MainTabs" />
+          <RootStack.Screen
+            component={CountryDetailsScreen}
+            name="CountryDetails"
+            options={{
+              animation: 'slide_from_right',
+            }}
+          />
+        </>
       ) : (
         <RootStack.Screen component={AuthNavigator} name="Auth" />
       )}

@@ -15,9 +15,36 @@ export const REGION_FILTERS: readonly RegionFilter[] = [
   'Oceania',
 ];
 
+export interface CountryCurrency {
+  code: string;
+  name: string;
+  symbol: string;
+}
+
+export interface CountryDetails extends Country {
+  cca3: string;
+  flagEmoji: string;
+  currencies: CountryCurrency[];
+  languages: string[];
+  timezones: string[];
+  borders: string[];
+  callingCodes: string[];
+}
+
 export interface RestCountryV5Capital {
   name?: string;
   primary?: boolean;
+}
+
+export interface RestCountryV5Currency {
+  code?: string;
+  name?: string;
+  symbol?: string;
+}
+
+export interface RestCountryV5Language {
+  name?: string;
+  bcp47?: string;
 }
 
 export interface RestCountryV5ApiItem {
@@ -44,6 +71,11 @@ export interface RestCountryV5ApiItem {
         kilometers?: number;
         miles?: number;
       };
+  currencies?: RestCountryV5Currency[];
+  languages?: RestCountryV5Language[];
+  timezones?: string[];
+  borders?: string[];
+  calling_codes?: string[];
 }
 
 export interface RestCountriesV5Meta {
@@ -58,6 +90,7 @@ export interface RestCountriesV5Meta {
 export interface RestCountriesV5Response {
   data?: {
     objects?: RestCountryV5ApiItem[];
+    object?: RestCountryV5ApiItem;
     meta?: RestCountriesV5Meta;
   };
   errors?: Array<{

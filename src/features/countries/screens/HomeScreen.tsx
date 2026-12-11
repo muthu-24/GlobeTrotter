@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect } from 'react';
 import { Feather } from '@expo/vector-icons';
+import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import { CompositeScreenProps } from '@react-navigation/native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
   ActivityIndicator,
   FlatList,
@@ -15,6 +18,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { AppButton, BrandHeader, FeedbackBanner } from '../../../components';
 import { logoutUser } from '../../auth/authSlice';
+import {
+  MainTabParamList,
+  RootStackParamList,
+} from '../../../navigation/types';
 import { colors, radii, spacing, typography } from '../../../theme';
 import { Country, RegionFilter } from '../../../types/country';
 import {
@@ -35,7 +42,12 @@ function CountryItemSeparator() {
   return <View style={styles.separator} />;
 }
 
-export function HomeScreen() {
+type HomeScreenProps = CompositeScreenProps<
+  BottomTabScreenProps<MainTabParamList, 'Home'>,
+  NativeStackScreenProps<RootStackParamList>
+>;
+
+export function HomeScreen({ navigation }: HomeScreenProps) {
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
   const {
@@ -103,9 +115,16 @@ export function HomeScreen() {
     [dispatch]
   );
 
+  const handleCountryPress = useCallback(
+    (country: Country) => {
+      navigation.navigate('CountryDetails', { countryCode: country.cca2 });
+    },
+    [navigation]
+  );
+
   const renderCountryItem: ListRenderItem<Country> = useCallback(
-    ({ item }) => <CountryCard country={item} />,
-    []
+    ({ item }) => <CountryCard country={item} onPress={handleCountryPress} />,
+    [handleCountryPress]
   );
 
   const renderFooter = useCallback(() => {

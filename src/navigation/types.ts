@@ -2,6 +2,7 @@ export type RootStackParamList = {
   SessionRestore: undefined;
   Auth: undefined;
   MainTabs: undefined;
+  CountryDetails: { countryCode: string };
 };
 
 export type AuthStackParamList = {
