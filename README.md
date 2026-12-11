@@ -12,7 +12,7 @@ The project is a mobile client with two external service integrations: DummyJSON
 - **Authentication and session restoration:** The app stores the access token (and refresh token when provided) with Expo SecureStore. On launch it restores the access token and validates it through DummyJSON's `/auth/me` endpoint. Logging out clears the stored tokens.
 - **Country discovery:** Browse countries loaded from REST Countries API v5. Country records are normalized and sorted by name.
 - **Search and region filters:** Search by common name, official name, or capital, and filter by region. Active filters can be cleared.
-- **Progressive list loading and refresh:** The home screen uses a `FlatList` with load-more behavior and pull-to-refresh. The API service first retrieves the country catalog in pages; the app then reveals filtered results in local batches of 15. Pull-to-refresh fetches the catalog again.
+- **Progressive list loading and refresh:** The home screen fetches the first page of countries, then requests another API page when the `FlatList` reaches the bottom. The requested page size is 15; offsets advance by the number of records actually returned. Pull-to-refresh fetches and replaces the first page.
 - **Country details:** Open a country for its flag, region, country codes, capital, population, area, currencies, languages, time zones, calling codes, and bordering countries.
 - **Favourites:** Add or remove countries from the home list, and view or remove saved countries in the Favourites tab. Favourites are persisted with AsyncStorage.
 - **Profile and logout:** View the signed-in user's available name, username, email, and saved-country count; change appearance or log out.
@@ -99,6 +99,7 @@ Dependency versions are maintained in [package.json](./package.json).
     │   │       └── tokenStorage.ts
     │   ├── countries/
     │   │   ├── countriesSlice.ts
+    │   │   ├── __tests__/countriesSlice.test.ts
     │   │   ├── components/
     │   │   │   ├── CountryCard.tsx
     │   │   │   ├── RegionFilterChips.tsx
@@ -107,7 +108,9 @@ Dependency versions are maintained in [package.json](./package.json).
     │   │   ├── screens/
     │   │   │   ├── CountryDetailsScreen.tsx
     │   │   │   └── HomeScreen.tsx
-    │   │   └── services/countriesService.ts
+    │   │   └── services/
+    │   │       ├── countriesService.ts
+    │   │       └── __tests__/countriesService.test.ts
     │   ├── favourites/
     │   │   ├── favouritesSlice.ts
     │   │   ├── screens/FavouritesScreen.tsx
@@ -245,12 +248,12 @@ Run the TypeScript check:
 npx tsc --noEmit
 ```
 
-**Latest verified result in this workspace:** 3 Jest suites passed, 5 tests passed; `npx tsc --noEmit` passed. The tests cover the AppButton interaction/loading behavior, login-schema validation, and favourites reducer actions.
+**Latest verified result in this workspace:** 5 Jest suites passed, 11 tests passed; `npx tsc --noEmit` passed. The tests cover AppButton interaction/loading behavior, login-schema validation, favourites reducer actions, and country pagination behavior.
 
 ## Design decisions and limitations
 
 - The application keeps feature code grouped by domain and shares reusable UI components, theme values, and typed navigation definitions.
-- The country catalog is fetched from the API in API pages. Search, region filtering, and the 15-item progressive display batches then operate on the loaded in-memory catalog; load-more does not request another server page.
+- Country data is fetched one API page at a time as the user scrolls. Search and region filters apply to pages loaded so far; when a filter has no matches but more pages are available, the empty state offers a load-more action.
 - Country details are fetched separately when the details screen opens.
 - Registration is simulated and does not create a usable DummyJSON account. Login requires credentials accepted by DummyJSON.
 - The login request asks for a 60-minute token. There is no automatic refresh-token flow; session restoration validates the access token through `/auth/me`.

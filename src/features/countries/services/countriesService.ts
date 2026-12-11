@@ -12,9 +12,15 @@ const REST_COUNTRIES_V5_FIELDS =
   'names,codes,flag,region,subregion,capitals,population,area';
 const REST_COUNTRIES_V5_DETAIL_FIELDS =
   'names,codes,flag,region,subregion,capitals,population,area,currencies,languages,timezones,borders,calling_codes';
-const REST_COUNTRIES_V5_PAGE_LIMIT = 100;
+export const REST_COUNTRIES_V5_PAGE_SIZE = 15;
 const REST_COUNTRIES_API_KEY =
   process.env.EXPO_PUBLIC_REST_COUNTRIES_API_KEY?.trim() || 'rc_live_demo';
+
+export interface CountriesPage {
+  countries: Country[];
+  nextOffset: number;
+  hasMore: boolean;
+}
 
 function extractPrimaryCapital(item: RestCountryV5ApiItem): string {
   if (!Array.isArray(item.capitals) || item.capitals.length === 0) {
@@ -121,18 +127,15 @@ export function deduplicateCountriesByCca2(countries: Country[]): Country[] {
 function buildCountriesPageUrl(offset: number): string {
   const params = new URLSearchParams({
     response_fields: REST_COUNTRIES_V5_FIELDS,
-    limit: String(REST_COUNTRIES_V5_PAGE_LIMIT),
+    limit: String(REST_COUNTRIES_V5_PAGE_SIZE),
     offset: String(offset),
   });
   return `${REST_COUNTRIES_V5_BASE_URL}?${params.toString()}`;
 }
 
-const MAX_V5_PAGES = 300;
-
-async function fetchCountriesPage(offset: number): Promise<{
-  items: RestCountryV5ApiItem[];
-  meta: RestCountriesV5Meta | undefined;
-}> {
+export async function fetchCountriesPage(
+  offset: number
+): Promise<CountriesPage> {
   const url = buildCountriesPageUrl(offset);
   const hasAuthHeader = Boolean(REST_COUNTRIES_API_KEY);
   console.log('[Countries] Fetching countries v5 page', {
@@ -188,6 +191,19 @@ async function fetchCountriesPage(offset: number): Promise<{
   }
 
   const meta = payload?.data?.meta;
+  const responseOffset =
+    typeof meta?.offset === 'number' && Number.isFinite(meta.offset)
+      ? meta.offset
+      : offset;
+  const nextOffset = responseOffset + objects.length;
+  const hasMore =
+    objects.length > 0 &&
+    (typeof meta?.more === 'boolean'
+      ? meta.more
+      : typeof meta?.total === 'number'
+        ? nextOffset < meta.total
+        : objects.length >= (meta?.limit ?? REST_COUNTRIES_V5_PAGE_SIZE));
+
   console.log('[Countries] API v5 page received', {
     status: response.status,
     objectsLength: objects.length,
@@ -203,60 +219,14 @@ async function fetchCountriesPage(offset: number): Promise<{
   });
 
   return {
-    items: objects,
-    meta,
+    countries: deduplicateCountriesByCca2(
+      objects
+        .filter((item) => Boolean(item?.codes?.alpha_2 && item?.names?.common))
+        .map(normalizeCountry)
+    ),
+    nextOffset,
+    hasMore,
   };
-}
-
-export async function fetchAllCountries(): Promise<Country[]> {
-  const rawItems: RestCountryV5ApiItem[] = [];
-  let offset = 0;
-  let pageCount = 0;
-
-  while (pageCount < MAX_V5_PAGES) {
-    pageCount += 1;
-    const { items, meta } = await fetchCountriesPage(offset);
-    rawItems.push(...items);
-
-    const receivedCount = items.length;
-    if (receivedCount === 0) {
-      break;
-    }
-
-    const currentOffset =
-      typeof meta?.offset === 'number' ? meta.offset : offset;
-    const step =
-      typeof meta?.count === 'number' && meta.count > 0
-        ? meta.count
-        : receivedCount;
-    offset = currentOffset + step;
-
-    const hasMorePages =
-      typeof meta?.more === 'boolean'
-        ? meta.more
-        : typeof meta?.total === 'number'
-          ? offset < meta.total
-          : receivedCount >= (meta?.limit ?? REST_COUNTRIES_V5_PAGE_LIMIT);
-
-    if (!hasMorePages) {
-      break;
-    }
-  }
-
-  const normalized = rawItems
-    .filter((item) => Boolean(item?.codes?.alpha_2 && item?.names?.common))
-    .map(normalizeCountry);
-
-  const uniqueCountries = deduplicateCountriesByCca2(normalized);
-
-  console.log('[Countries] Countries v5 processed', {
-    pagesFetched: pageCount,
-    rawCount: rawItems.length,
-    normalizedCount: normalized.length,
-    uniqueCount: uniqueCountries.length,
-  });
-
-  return uniqueCountries.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /**

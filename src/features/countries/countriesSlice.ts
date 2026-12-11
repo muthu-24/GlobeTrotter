@@ -2,117 +2,145 @@ import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 import { CountriesState, Country, RegionFilter } from '../../types/country';
 import {
+  CountriesPage,
   deduplicateCountriesByCca2,
-  fetchAllCountries,
+  fetchCountriesPage,
 } from './services/countriesService';
-
-export const COUNTRIES_PAGE_SIZE = 15;
 
 const initialState: CountriesState = {
   allCountries: [],
   displayedCountries: [],
   totalFilteredCount: 0,
+  nextOffset: 0,
   hasMore: false,
   searchQuery: '',
   selectedRegion: 'All',
-  visibleCount: COUNTRIES_PAGE_SIZE,
-  filterVersion: 0,
   isLoading: false,
   isRefreshing: false,
   isLoadingMore: false,
+  loadMoreError: null,
   error: null,
+  catalogRequestId: null,
+  loadMoreRequestId: null,
 };
 
-function applyFilterAndSlice(
+function applyFilter(
   allCountries: Country[],
   searchQuery: string,
-  selectedRegion: RegionFilter,
-  visibleCount: number
-): Pick<
-  CountriesState,
-  'displayedCountries' | 'totalFilteredCount' | 'hasMore'
-> {
+  selectedRegion: RegionFilter
+): Pick<CountriesState, 'displayedCountries' | 'totalFilteredCount'> {
   const normalizedQuery = searchQuery.trim().toLowerCase();
-
-  const filtered = allCountries.filter((country) => {
+  const uniqueCountries = deduplicateCountriesByCca2(allCountries);
+  const displayedCountries = uniqueCountries.filter((country) => {
     const matchesRegion =
       selectedRegion === 'All' || country.region === selectedRegion;
 
-    if (!matchesRegion) {
-      return false;
-    }
-
-    if (!normalizedQuery) {
-      return true;
-    }
-
     return (
-      country.name.toLowerCase().includes(normalizedQuery) ||
-      country.officialName.toLowerCase().includes(normalizedQuery) ||
-      country.capital.toLowerCase().includes(normalizedQuery)
+      matchesRegion &&
+      (!normalizedQuery ||
+        country.name.toLowerCase().includes(normalizedQuery) ||
+        country.officialName.toLowerCase().includes(normalizedQuery) ||
+        country.capital.toLowerCase().includes(normalizedQuery))
     );
   });
 
-  const uniqueFiltered = deduplicateCountriesByCca2(filtered);
-  const sliced = uniqueFiltered.slice(0, visibleCount);
-
   return {
-    displayedCountries: sliced,
-    totalFilteredCount: uniqueFiltered.length,
-    hasMore: sliced.length < uniqueFiltered.length,
+    displayedCountries,
+    totalFilteredCount: displayedCountries.length,
   };
 }
 
 function updateDerivedList(state: CountriesState): void {
-  const result = applyFilterAndSlice(
+  const result = applyFilter(
     state.allCountries,
     state.searchQuery,
-    state.selectedRegion,
-    state.visibleCount
+    state.selectedRegion
   );
   state.displayedCountries = result.displayedCountries;
   state.totalFilteredCount = result.totalFilteredCount;
-  state.hasMore = result.hasMore;
 }
 
+function replaceCountries(state: CountriesState, page: CountriesPage): void {
+  state.allCountries = deduplicateCountriesByCca2(page.countries).sort(
+    (a, b) => a.name.localeCompare(b.name)
+  );
+  state.nextOffset = page.nextOffset;
+  state.hasMore = page.hasMore;
+  updateDerivedList(state);
+}
+
+function appendCountries(state: CountriesState, page: CountriesPage): void {
+  state.allCountries = deduplicateCountriesByCca2([
+    ...state.allCountries,
+    ...page.countries,
+  ]).sort((a, b) => a.name.localeCompare(b.name));
+  state.nextOffset = page.nextOffset;
+  state.hasMore = page.hasMore;
+  updateDerivedList(state);
+}
+
+type CountriesThunkConfig = {
+  state: { countries: CountriesState };
+  rejectValue: string;
+};
+
 export const fetchCountries = createAsyncThunk<
-  Country[],
+  CountriesPage,
   void,
-  { rejectValue: string }
->('countries/fetchCountries', async (_, { rejectWithValue }) => {
-  try {
-    return await fetchAllCountries();
-  } catch (err) {
-    const message =
-      err instanceof Error ? err.message : 'Unable to load countries.';
-    return rejectWithValue(message);
+  CountriesThunkConfig
+>(
+  'countries/fetchCountries',
+  async (_, { rejectWithValue }) => {
+    try {
+      return await fetchCountriesPage(0);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Unable to load countries.';
+      return rejectWithValue(message);
+    }
+  },
+  {
+    condition: (_, { getState }) => {
+      const { isLoading, isRefreshing } = getState().countries;
+      return !isLoading && !isRefreshing;
+    },
   }
-});
+);
 
 export const refreshCountries = createAsyncThunk<
-  Country[],
+  CountriesPage,
   void,
-  { rejectValue: string }
->('countries/refreshCountries', async (_, { rejectWithValue }) => {
-  try {
-    return await fetchAllCountries();
-  } catch (err) {
-    const message =
-      err instanceof Error ? err.message : 'Unable to refresh countries.';
-    return rejectWithValue(message);
+  CountriesThunkConfig
+>(
+  'countries/refreshCountries',
+  async (_, { rejectWithValue }) => {
+    try {
+      return await fetchCountriesPage(0);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Unable to refresh countries.';
+      return rejectWithValue(message);
+    }
+  },
+  {
+    condition: (_, { getState }) => !getState().countries.isRefreshing,
   }
-});
+);
 
 export const loadMoreCountries = createAsyncThunk<
-  number,
+  CountriesPage,
   void,
-  { state: { countries: CountriesState } }
+  CountriesThunkConfig
 >(
   'countries/loadMoreCountries',
-  async (_, { getState }) => {
-    const { filterVersion } = getState().countries;
-    await new Promise((resolve) => setTimeout(resolve, 250));
-    return filterVersion;
+  async (_, { getState, rejectWithValue }) => {
+    try {
+      return await fetchCountriesPage(getState().countries.nextOffset);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Unable to load more countries.';
+      return rejectWithValue(message);
+    }
   },
   {
     condition: (_, { getState }) => {
@@ -129,96 +157,96 @@ const countriesSlice = createSlice({
   reducers: {
     setSearchQuery(state, action: PayloadAction<string>) {
       state.searchQuery = action.payload;
-      state.visibleCount = COUNTRIES_PAGE_SIZE;
-      state.isLoadingMore = false;
-      state.filterVersion += 1;
       updateDerivedList(state);
     },
     setSelectedRegion(state, action: PayloadAction<RegionFilter>) {
       state.selectedRegion = action.payload;
-      state.visibleCount = COUNTRIES_PAGE_SIZE;
-      state.isLoadingMore = false;
-      state.filterVersion += 1;
       updateDerivedList(state);
     },
     clearFilters(state) {
       state.searchQuery = '';
       state.selectedRegion = 'All';
-      state.visibleCount = COUNTRIES_PAGE_SIZE;
-      state.isLoadingMore = false;
-      state.filterVersion += 1;
       updateDerivedList(state);
     },
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchCountries.pending, (state) => {
+      .addCase(fetchCountries.pending, (state, action) => {
         state.isLoading = true;
         state.error = null;
-        console.log('[Countries] fetchCountries.pending', {
-          isLoading: state.isLoading,
-          error: state.error,
-          allCountriesCount: state.allCountries.length,
-          displayedCount: state.displayedCountries.length,
-        });
+        state.loadMoreError = null;
+        state.catalogRequestId = action.meta.requestId;
       })
       .addCase(fetchCountries.fulfilled, (state, action) => {
-        state.isLoading = false;
-        state.error = null;
-        state.allCountries = action.payload;
-        state.visibleCount = COUNTRIES_PAGE_SIZE;
-        state.isLoadingMore = false;
-        state.filterVersion += 1;
-        updateDerivedList(state);
-        console.log('[Countries] fetchCountries.fulfilled', {
-          isLoading: state.isLoading,
-          error: state.error,
-          allCountriesCount: state.allCountries.length,
-          totalFilteredCount: state.totalFilteredCount,
-          displayedCount: state.displayedCountries.length,
-        });
-      })
-      .addCase(fetchCountries.rejected, (state, action) => {
-        state.isLoading = false;
-        state.error = action.payload ?? 'Unable to load countries.';
-        console.log('[Countries] fetchCountries.rejected', {
-          isLoading: state.isLoading,
-          error: state.error,
-          allCountriesCount: state.allCountries.length,
-          displayedCount: state.displayedCountries.length,
-        });
-      })
-      .addCase(refreshCountries.pending, (state) => {
-        state.isRefreshing = true;
-        state.isLoadingMore = false;
-        state.error = null;
-      })
-      .addCase(refreshCountries.fulfilled, (state, action) => {
-        state.isRefreshing = false;
-        state.error = null;
-        state.allCountries = action.payload;
-        state.visibleCount = COUNTRIES_PAGE_SIZE;
-        state.isLoadingMore = false;
-        state.filterVersion += 1;
-        updateDerivedList(state);
-      })
-      .addCase(refreshCountries.rejected, (state, action) => {
-        state.isRefreshing = false;
-        state.error = action.payload ?? 'Unable to refresh countries.';
-      })
-      .addCase(loadMoreCountries.pending, (state) => {
-        state.isLoadingMore = true;
-      })
-      .addCase(loadMoreCountries.fulfilled, (state, action) => {
-        state.isLoadingMore = false;
-        if (action.payload !== state.filterVersion) {
+        if (state.catalogRequestId !== action.meta.requestId) {
           return;
         }
-        state.visibleCount += COUNTRIES_PAGE_SIZE;
-        updateDerivedList(state);
+
+        state.isLoading = false;
+        state.catalogRequestId = null;
+        state.error = null;
+        replaceCountries(state, action.payload);
       })
-      .addCase(loadMoreCountries.rejected, (state) => {
+      .addCase(fetchCountries.rejected, (state, action) => {
+        if (state.catalogRequestId !== action.meta.requestId) {
+          return;
+        }
+
+        state.isLoading = false;
+        state.catalogRequestId = null;
+        state.error = action.payload ?? 'Unable to load countries.';
+      })
+      .addCase(refreshCountries.pending, (state, action) => {
+        state.isLoading = false;
+        state.isRefreshing = true;
         state.isLoadingMore = false;
+        state.loadMoreRequestId = null;
+        state.catalogRequestId = action.meta.requestId;
+        state.error = null;
+        state.loadMoreError = null;
+      })
+      .addCase(refreshCountries.fulfilled, (state, action) => {
+        if (state.catalogRequestId !== action.meta.requestId) {
+          return;
+        }
+
+        state.isRefreshing = false;
+        state.catalogRequestId = null;
+        state.error = null;
+        replaceCountries(state, action.payload);
+      })
+      .addCase(refreshCountries.rejected, (state, action) => {
+        if (state.catalogRequestId !== action.meta.requestId) {
+          return;
+        }
+
+        state.isRefreshing = false;
+        state.catalogRequestId = null;
+        state.error = action.payload ?? 'Unable to refresh countries.';
+      })
+      .addCase(loadMoreCountries.pending, (state, action) => {
+        state.isLoadingMore = true;
+        state.loadMoreError = null;
+        state.loadMoreRequestId = action.meta.requestId;
+      })
+      .addCase(loadMoreCountries.fulfilled, (state, action) => {
+        if (state.loadMoreRequestId !== action.meta.requestId) {
+          return;
+        }
+
+        state.isLoadingMore = false;
+        state.loadMoreRequestId = null;
+        appendCountries(state, action.payload);
+      })
+      .addCase(loadMoreCountries.rejected, (state, action) => {
+        if (state.loadMoreRequestId !== action.meta.requestId) {
+          return;
+        }
+
+        state.isLoadingMore = false;
+        state.loadMoreRequestId = null;
+        state.loadMoreError =
+          action.payload ?? 'Unable to load more countries.';
       });
   },
 });

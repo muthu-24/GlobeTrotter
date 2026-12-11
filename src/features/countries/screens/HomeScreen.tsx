@@ -64,6 +64,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     isLoading,
     isRefreshing,
     isLoadingMore,
+    loadMoreError,
     error,
   } = useAppSelector((state) => state.countries);
 
@@ -161,6 +162,23 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
       );
     }
 
+    if (loadMoreError) {
+      return (
+        <View style={styles.footerErrorContainer}>
+          <FeedbackBanner
+            message={loadMoreError}
+            title="Couldn't load more countries"
+            variant="error"
+          />
+          <AppButton
+            title="Retry"
+            variant="outline"
+            onPress={handleLoadMore}
+          />
+        </View>
+      );
+    }
+
     if (!hasMore) {
       return (
         <View style={styles.footerContainer}>
@@ -177,8 +195,10 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     colors.muted,
     colors.primary,
     displayedCountries.length,
+    handleLoadMore,
     hasMore,
     isLoadingMore,
+    loadMoreError,
     totalFilteredCount,
   ]);
 
@@ -229,6 +249,13 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
 
     const hasActiveFilters =
       searchQuery.trim().length > 0 || selectedRegion !== 'All';
+    const emptyMessage = hasActiveFilters
+      ? hasMore
+        ? 'No matching destinations in the countries loaded so far.'
+        : 'No destinations match your current search or region filter.'
+      : hasMore
+        ? 'No countries are available on this page yet.'
+        : 'Pull down to refresh and load countries.';
 
     return (
       <View
@@ -246,10 +273,26 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
           No countries found
         </Text>
         <Text style={[styles.stateSubtitle, { color: colors.muted }]}>
-          {hasActiveFilters
-            ? 'No destinations match your current search or region filter.'
-            : 'Pull down to refresh and load countries.'}
+          {emptyMessage}
         </Text>
+        {loadMoreError ? (
+          <FeedbackBanner
+            message={loadMoreError}
+            title="Couldn't load more countries"
+            variant="error"
+          />
+        ) : null}
+        {hasMore ? (
+          <AppButton
+            loading={isLoadingMore}
+            style={styles.stateButton}
+            title={loadMoreError ? 'Retry' : 'Load more countries'}
+            variant="outline"
+            onPress={() => {
+              void dispatch(loadMoreCountries());
+            }}
+          />
+        ) : null}
         {hasActiveFilters ? (
           <AppButton
             style={styles.stateButton}
@@ -272,6 +315,9 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     colors.surface,
     dispatch,
     error,
+    hasMore,
+    isLoadingMore,
+    loadMoreError,
     isLoading,
     searchQuery,
     selectedRegion,
@@ -316,7 +362,9 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
           </Text>
           <Text style={[styles.subtitle, { color: colors.muted }]}>
             {allCountries.length > 0
-              ? `Showing ${displayedCountries.length} of ${totalFilteredCount} countries`
+              ? `Showing ${totalFilteredCount} ${
+                  totalFilteredCount === 1 ? 'country' : 'countries'
+                }${hasMore ? ' loaded so far' : ''}`
               : 'Explore destinations around the world.'}
           </Text>
         </View>
@@ -423,6 +471,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.sm,
     paddingVertical: spacing.lg,
+  },
+  footerErrorContainer: {
+    gap: spacing.sm,
+    paddingVertical: spacing.md,
   },
   footerText: {
     ...typography.helper,

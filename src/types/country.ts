@@ -117,13 +117,15 @@ export interface CountriesState {
   allCountries: Country[];
   displayedCountries: Country[];
   totalFilteredCount: number;
+  nextOffset: number;
   hasMore: boolean;
   searchQuery: string;
   selectedRegion: RegionFilter;
-  visibleCount: number;
-  filterVersion: number;
   isLoading: boolean;
   isRefreshing: boolean;
   isLoadingMore: boolean;
+  loadMoreError: string | null;
   error: string | null;
+  catalogRequestId: string | null;
+  loadMoreRequestId: string | null;
 }
