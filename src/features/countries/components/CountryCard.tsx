@@ -1,6 +1,13 @@
 import React, { memo } from 'react';
-import { Feather } from '@expo/vector-icons';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Feather, Ionicons } from '@expo/vector-icons';
+import {
+  GestureResponderEvent,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
 import { colors, radii, spacing, typography } from '../../../theme';
 import { Country } from '../../../types/country';
@@ -8,9 +15,21 @@ import { Country } from '../../../types/country';
 interface CountryCardProps {
   country: Country;
   onPress?: (country: Country) => void;
+  isFavourite?: boolean;
+  onToggleFavourite?: (country: Country) => void;
 }
 
-function CountryCardComponent({ country, onPress }: CountryCardProps) {
+function CountryCardComponent({
+  country,
+  onPress,
+  isFavourite = false,
+  onToggleFavourite,
+}: CountryCardProps) {
+  const handleHeartPress = (event: GestureResponderEvent) => {
+    event.stopPropagation();
+    onToggleFavourite?.(country);
+  };
+
   return (
     <Pressable
       accessibilityLabel={`${country.name}, ${country.region}, capital ${country.capital}`}
@@ -54,6 +73,31 @@ function CountryCardComponent({ country, onPress }: CountryCardProps) {
           </View>
         </View>
       </View>
+
+      {onToggleFavourite ? (
+        <Pressable
+          accessibilityLabel={
+            isFavourite
+              ? `Remove ${country.name} from favourites`
+              : `Add ${country.name} to favourites`
+          }
+          accessibilityRole="button"
+          accessibilityState={{ selected: isFavourite }}
+          hitSlop={8}
+          onPress={handleHeartPress}
+          style={({ pressed }) => [
+            styles.heartButton,
+            isFavourite && styles.heartButtonActive,
+            pressed && styles.heartPressed,
+          ]}
+        >
+          {isFavourite ? (
+            <Ionicons color={colors.error} name="heart" size={18} />
+          ) : (
+            <Feather color={colors.muted} name="heart" size={18} />
+          )}
+        </Pressable>
+      ) : null}
 
       <Feather color={colors.muted} name="chevron-right" size={18} />
     </Pressable>
@@ -127,5 +171,22 @@ const styles = StyleSheet.create({
     ...typography.helper,
     color: colors.muted,
     flexShrink: 1,
+  },
+  heartButton: {
+    width: 36,
+    height: 36,
+    borderRadius: radii.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  heartButtonActive: {
+    backgroundColor: colors.rose,
+    borderColor: '#F5C2C7',
+  },
+  heartPressed: {
+    opacity: 0.75,
   },
 });

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { Feather } from '@expo/vector-icons';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { CompositeScreenProps } from '@react-navigation/native';
@@ -18,6 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { AppButton, BrandHeader, FeedbackBanner } from '../../../components';
 import { logoutUser } from '../../auth/authSlice';
+import { toggleFavourite } from '../../favourites/favouritesSlice';
 import {
   MainTabParamList,
   RootStackParamList,
@@ -50,6 +51,8 @@ type HomeScreenProps = CompositeScreenProps<
 export function HomeScreen({ navigation }: HomeScreenProps) {
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
+  const favouriteIds = useAppSelector((state) => state.favourites.ids);
+  const favouriteIdSet = useMemo(() => new Set(favouriteIds), [favouriteIds]);
   const {
     allCountries,
     displayedCountries,
@@ -122,9 +125,23 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     [navigation]
   );
 
+  const handleToggleFavourite = useCallback(
+    (country: Country) => {
+      dispatch(toggleFavourite(country));
+    },
+    [dispatch]
+  );
+
   const renderCountryItem: ListRenderItem<Country> = useCallback(
-    ({ item }) => <CountryCard country={item} onPress={handleCountryPress} />,
-    [handleCountryPress]
+    ({ item }) => (
+      <CountryCard
+        country={item}
+        isFavourite={favouriteIdSet.has(item.cca2)}
+        onPress={handleCountryPress}
+        onToggleFavourite={handleToggleFavourite}
+      />
+    ),
+    [favouriteIdSet, handleCountryPress, handleToggleFavourite]
   );
 
   const renderFooter = useCallback(() => {

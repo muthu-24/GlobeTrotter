@@ -5,6 +5,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { restoreSession } from '../features/auth/authSlice';
 import { CountryDetailsScreen } from '../features/countries/screens/CountryDetailsScreen';
+import { restoreFavourites } from '../features/favourites/favouritesSlice';
 import { colors } from '../theme';
 import { AuthNavigator } from './AuthNavigator';
 import { MainTabNavigator } from './MainTabNavigator';
@@ -28,6 +29,7 @@ export function RootNavigator() {
 
   useEffect(() => {
     void dispatch(restoreSession());
+    void dispatch(restoreFavourites());
   }, [dispatch]);
 
   const selectedBranch = isRestoringSession
