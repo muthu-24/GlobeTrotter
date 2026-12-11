@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, FieldErrors, useForm } from 'react-hook-form';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
@@ -46,7 +46,19 @@ export function LoginScreen({ navigation }: LoginScreenProps) {
   );
 
   const onSubmit = (values: LoginFormValues) => {
+    console.log('[Auth] Login form valid, dispatching loginUser', {
+      username: values.username.trim(),
+    });
     void dispatch(loginUser(values));
+  };
+
+  const onInvalid = (formErrors: FieldErrors<LoginFormValues>) => {
+    console.log('[Auth] Login validation failed', Object.keys(formErrors));
+  };
+
+  const handleLoginPress = () => {
+    console.log('[Auth] Sign in button pressed');
+    void handleSubmit(onSubmit, onInvalid)();
   };
 
   return (
@@ -116,9 +128,7 @@ export function LoginScreen({ navigation }: LoginScreenProps) {
                 }
                 onChange(text);
               }}
-              onSubmitEditing={() => {
-                void handleSubmit(onSubmit)();
-              }}
+              onSubmitEditing={handleLoginPress}
             />
           )}
         />
@@ -127,7 +137,7 @@ export function LoginScreen({ navigation }: LoginScreenProps) {
           loading={isLoading}
           style={styles.submitButton}
           title="Sign in"
-          onPress={handleSubmit(onSubmit)}
+          onPress={handleLoginPress}
         />
       </View>
 

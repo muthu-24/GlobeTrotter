@@ -4,16 +4,24 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { restoreSession } from '../features/auth/authSlice';
-import { AuthSuccessPlaceholderScreen } from '../features/auth/screens/AuthSuccessPlaceholderScreen';
 import { colors } from '../theme';
 import { AuthNavigator } from './AuthNavigator';
-import { AppStackParamList } from './types';
+import { MainTabNavigator } from './MainTabNavigator';
+import { RootStackParamList } from './types';
 
-const AppStack = createNativeStackNavigator<AppStackParamList>();
+const RootStack = createNativeStackNavigator<RootStackParamList>();
+
+function SessionRestoreScreen() {
+  return (
+    <View style={styles.splash}>
+      <ActivityIndicator color={colors.primary} size="large" />
+    </View>
+  );
+}
 
 export function RootNavigator() {
   const dispatch = useAppDispatch();
-  const { isAuthenticated, isRestoringSession } = useAppSelector(
+  const { isAuthenticated, isLoading, isRestoringSession } = useAppSelector(
     (state) => state.auth
   );
 
@@ -21,25 +29,37 @@ export function RootNavigator() {
     void dispatch(restoreSession());
   }, [dispatch]);
 
-  if (isRestoringSession) {
-    return (
-      <View style={styles.splash}>
-        <ActivityIndicator color={colors.primary} size="large" />
-      </View>
-    );
-  }
+  const selectedBranch = isRestoringSession
+    ? 'SessionRestore'
+    : isAuthenticated
+      ? 'MainTabs'
+      : 'Auth';
 
-  if (!isAuthenticated) {
-    return <AuthNavigator />;
-  }
+  console.log('[Nav] RootNavigator render', {
+    isAuthenticated,
+    isLoading,
+    isRestoringSession,
+    selectedBranch,
+  });
 
   return (
-    <AppStack.Navigator screenOptions={{ headerShown: false }}>
-      <AppStack.Screen
-        component={AuthSuccessPlaceholderScreen}
-        name="SessionPlaceholder"
-      />
-    </AppStack.Navigator>
+    <RootStack.Navigator
+      screenOptions={{
+        headerShown: false,
+        animation: 'none',
+      }}
+    >
+      {isRestoringSession ? (
+        <RootStack.Screen
+          component={SessionRestoreScreen}
+          name="SessionRestore"
+        />
+      ) : isAuthenticated ? (
+        <RootStack.Screen component={MainTabNavigator} name="MainTabs" />
+      ) : (
+        <RootStack.Screen component={AuthNavigator} name="Auth" />
+      )}
+    </RootStack.Navigator>
   );
 }
 

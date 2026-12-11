@@ -81,6 +81,11 @@ const authSlice = createSlice({
       .addCase(loginUser.pending, (state) => {
         state.isLoading = true;
         state.error = null;
+        console.log('[Auth] loginUser.pending', {
+          isAuthenticated: state.isAuthenticated,
+          isLoading: state.isLoading,
+          isRestoringSession: state.isRestoringSession,
+        });
       })
       .addCase(loginUser.fulfilled, (state, action) => {
         state.isLoading = false;
@@ -88,11 +93,23 @@ const authSlice = createSlice({
         state.user = action.payload.user;
         state.accessToken = action.payload.accessToken;
         state.error = null;
+        console.log('[Auth] loginUser.fulfilled', {
+          isAuthenticated: state.isAuthenticated,
+          isLoading: state.isLoading,
+          isRestoringSession: state.isRestoringSession,
+          username: state.user.username,
+        });
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.isLoading = false;
         state.isAuthenticated = false;
         state.error = action.payload ?? 'Check your username and password.';
+        console.log('[Auth] loginUser.rejected', {
+          isAuthenticated: state.isAuthenticated,
+          isLoading: state.isLoading,
+          isRestoringSession: state.isRestoringSession,
+          error: state.error,
+        });
       })
       .addCase(restoreSession.pending, (state) => {
         state.isRestoringSession = true;
@@ -108,12 +125,22 @@ const authSlice = createSlice({
           state.user = null;
           state.accessToken = null;
         }
+        console.log('[Auth] restoreSession.fulfilled', {
+          isAuthenticated: state.isAuthenticated,
+          isLoading: state.isLoading,
+          isRestoringSession: state.isRestoringSession,
+        });
       })
       .addCase(restoreSession.rejected, (state) => {
         state.isRestoringSession = false;
         state.isAuthenticated = false;
         state.user = null;
         state.accessToken = null;
+        console.log('[Auth] restoreSession.rejected', {
+          isAuthenticated: state.isAuthenticated,
+          isLoading: state.isLoading,
+          isRestoringSession: state.isRestoringSession,
+        });
       })
       .addCase(logoutUser.fulfilled, (state) => {
         state.user = null;
