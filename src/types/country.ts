@@ -93,11 +93,11 @@ export interface RestCountriesV5Response {
     object?: RestCountryV5ApiItem;
     meta?: RestCountriesV5Meta;
   };
-  errors?: Array<{
+  errors?: {
     code?: string;
     title?: string;
     detail?: string;
-  }>;
+  }[];
 }
 
 export interface Country {

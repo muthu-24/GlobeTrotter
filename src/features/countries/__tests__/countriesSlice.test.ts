@@ -8,9 +8,11 @@ import countriesReducer, {
   setSearchQuery,
   setSelectedRegion,
 } from '../countriesSlice';
-import { fetchCountriesPage } from '../services/countriesService';
+import {
+  fetchCountriesPage,
+  type CountriesPage,
+} from '../services/countriesService';
 import { Country } from '../../../types/country';
-import { CountriesPage } from '../services/countriesService';
 
 jest.mock('../services/countriesService', () => {
   const actual =

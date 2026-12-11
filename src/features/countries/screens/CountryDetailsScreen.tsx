@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Feather } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
@@ -36,48 +36,67 @@ function formatArea(value: number): string {
   return `${value.toLocaleString()} km²`;
 }
 
+interface CountryDetailsLoadState {
+  countryCode: string;
+  country: CountryDetails | null;
+  error: string | null;
+}
+
 export function CountryDetailsScreen({
   navigation,
   route,
 }: CountryDetailsScreenProps) {
   const { colors } = useAppTheme();
   const { countryCode } = route.params;
-  const [country, setCountry] = useState<CountryDetails | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [detailsState, setDetailsState] = useState<CountryDetailsLoadState>({
+    countryCode: '',
+    country: null,
+    error: null,
+  });
   const [flagLoadFailed, setFlagLoadFailed] = useState(false);
+  const requestIdRef = useRef(0);
 
   const loadDetails = useCallback(async (code: string, isCancelled?: () => boolean) => {
-    setIsLoading(true);
-    setError(null);
-    setFlagLoadFailed(false);
+    const requestId = ++requestIdRef.current;
+    const isCurrentRequest = () =>
+      !isCancelled?.() && requestIdRef.current === requestId;
 
     try {
       const details = await fetchCountryByCode(code);
-      if (isCancelled?.()) {
+      if (!isCurrentRequest()) {
         return;
       }
-      setCountry(details);
+      setDetailsState({ countryCode: code, country: details, error: null });
+      setFlagLoadFailed(false);
     } catch (err) {
-      if (isCancelled?.()) {
+      if (!isCurrentRequest()) {
         return;
       }
-      setCountry(null);
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Unable to load country details right now.'
-      );
-    } finally {
-      if (!isCancelled?.()) {
-        setIsLoading(false);
-      }
+      setDetailsState({
+        countryCode: code,
+        country: null,
+        error:
+          err instanceof Error
+            ? err.message
+            : 'Unable to load country details right now.',
+      });
     }
   }, []);
 
+  const country =
+    detailsState.countryCode === countryCode ? detailsState.country : null;
+  const error =
+    detailsState.countryCode === countryCode ? detailsState.error : null;
+  const isLoading =
+    detailsState.countryCode !== countryCode || (!country && !error);
+
   useEffect(() => {
     let cancelled = false;
-    void loadDetails(countryCode, () => cancelled);
+    void Promise.resolve().then(() => {
+      if (!cancelled) {
+        void loadDetails(countryCode, () => cancelled);
+      }
+    });
     return () => {
       cancelled = true;
     };
@@ -125,6 +144,11 @@ export function CountryDetailsScreen({
               style={styles.retryButton}
               title="Try again"
               onPress={() => {
+                setDetailsState({
+                  countryCode,
+                  country: null,
+                  error: null,
+                });
                 void loadDetails(countryCode);
               }}
             />

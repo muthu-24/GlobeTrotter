@@ -2,7 +2,6 @@ import {
   Country,
   CountryCurrency,
   CountryDetails,
-  RestCountriesV5Meta,
   RestCountriesV5Response,
   RestCountryV5ApiItem,
 } from '../../../types/country';
