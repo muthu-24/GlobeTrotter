@@ -13,7 +13,7 @@ The final implementation decisions, feature selection, testing, and project veri
 | ChatGPT | Understanding assignment requirements, planning the application architecture, learning technical concepts, preparing development prompts, troubleshooting, reviewing implementation approaches, and preparing documentation. |
 | Antigravity AI Agent | Assisting with implementation of React Native components, screens, Redux logic, API integration, navigation, persistence, and automated tests. |
 | Figma AI / Figma tools | Supporting the creation and refinement of the application's UI screen designs. |
-| Copilot SDK in VS Code | Assisting with Jest setup and tests, reviewing implementation details, and preparing project documentation. |
+| GitHub Copilot SDK in VS Code | Assisting with repository code changes and debugging, including Jest setup and tests, API pagination, ESLint fixes, implementation review, and project documentation. |
 
 ## 3. Areas Where AI Assistance Was Used
 
@@ -35,7 +35,7 @@ The final implementation decisions, feature selection, testing, and project veri
 - Assisting with React Native and TypeScript implementation.
 - Developing authentication screens and integrating DummyJSON authentication.
 - Implementing country discovery using REST Countries API v5.
-- Implementing country details, search, filtering, and progressive list loading.
+- Implementing country details, search, filtering, and API-backed infinite scrolling.
 - Implementing favourites using Redux Toolkit and AsyncStorage.
 - Implementing secure authentication token storage using Expo SecureStore.
 - Implementing profile functionality and light/dark theme preferences.
@@ -44,6 +44,7 @@ The final implementation decisions, feature selection, testing, and project veri
 
 - Investigating implementation errors and development environment issues.
 - Assisting with TypeScript and React Native troubleshooting.
+- Resolving ESLint diagnostics, including React hook and style issues.
 - Preparing and reviewing Jest tests for authentication validation, favourites state management, and reusable UI components.
 - Reviewing test results and resolving reported issues.
 
@@ -77,6 +78,6 @@ The following decisions were made and verified during development:
 - React Navigation separates the authentication stack and the authenticated tab navigation; country details are presented from the root stack.
 - Redux Toolkit manages authentication, countries, favourites, and theme state in feature-specific slices.
 - DummyJSON is used for login and session validation. Registration is simulated locally because newly registered users are not persisted by the service.
-- REST Countries API v5 supplies the country list and country details. The app progressively displays the already-fetched country list in local batches.
+- REST Countries API v5 supplies the country list and country details. The app requests country-list pages of 15 as the user scrolls, using response metadata and the returned record count to track pagination.
 - Expo SecureStore is used for authentication tokens, while AsyncStorage stores favourites and theme preferences.
 - Jest, `jest-expo`, and React Native Testing Library are used for focused tests of UI behavior and application logic.
